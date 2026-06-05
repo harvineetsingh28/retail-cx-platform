@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retail CX Intelligence Platform — Walmart Canada</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Walmart Canada brand */
+  --wm-blue:#0071CE;       /* True Blue */
+  --wm-yellow:#FFC220;     /* Spark Yellow */
+  --wm-dark:#004F9A;       /* Bentonville Blue */
+  --wm-light:#E6F2FF;      /* Light Blue tint */
+  --wm-white:#FFFFFF;
+  --wm-gray:#F2F6FA;
+  --wm-gray2:#E8EFF6;
+  --wm-border:#D0DCE9;
+  --wm-text:#1A2B3C;
+  --wm-text2:#3D5A73;
+  --wm-text3:#7A94A8;
+  /* Status */
+  --green:#0A7C4B;--green-bg:#E6F5EE;
+  --amber:#B45309;--amber-bg:#FEF3C7;
+  --red:#B91C1C;  --red-bg:#FEE2E2;
+  --blue-bg:#EBF4FF;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Nunito Sans',sans-serif;background:var(--wm-gray);color:var(--wm-text);min-height:100vh}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--wm-gray)}
+::-webkit-scrollbar-thumb{background:var(--wm-border);border-radius:3px}
+
+/* ── Header ── */
+header{background:var(--wm-blue);color:#fff;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,113,206,0.25)}
+.logo{display:flex;align-items:center;gap:12px}
+.spark{width:28px;height:28px;background:var(--wm-yellow);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.logo-text{font-size:14px;font-weight:800;letter-spacing:-0.01em;color:#fff}
+.logo-sub{font-size:10px;font-weight:400;color:rgba(255,255,255,0.7);font-family:'DM Mono',monospace;letter-spacing:0.06em}
+.header-right{display:flex;align-items:center;gap:10px}
+.hdr-pill{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);color:rgba(255,255,255,0.9);font-size:10px;font-family:'DM Mono',monospace;padding:4px 10px;border-radius:4px;letter-spacing:0.05em}
+.hdr-btn{background:var(--wm-yellow);color:var(--wm-dark);font-size:12px;font-weight:700;padding:6px 14px;border-radius:6px;text-decoration:none;display:flex;align-items:center;gap:6px;transition:opacity .15s}
+.hdr-btn:hover{opacity:.88}
+
+/* ── Nav ── */
+nav{background:var(--wm-dark);display:flex;padding:0 28px;overflow-x:auto;gap:0}
+.tab{padding:11px 18px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.65);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;letter-spacing:.01em;transition:color .15s,border-color .15s}
+.tab:hover{color:#fff}
+.tab.active{color:#fff;border-bottom-color:var(--wm-yellow)}
+
+/* ── Layout ── */
+main{padding:24px 28px;max-width:1400px;margin:0 auto}
+.page{display:none;animation:fu .3s ease}
+.page.active{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Section header ── */
+.section-hdr{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--wm-blue)}
+.section-hdr h2{font-size:16px;font-weight:800;color:var(--wm-dark)}
+.section-badge{background:var(--wm-yellow);color:var(--wm-dark);font-size:10px;font-weight:700;padding:2px 8px;border-radius:3px;font-family:'DM Mono',monospace}
+
+/* ── KPI grid ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--wm-border);border-radius:8px;padding:16px 18px;border-top:3px solid var(--wm-blue);position:relative;overflow:hidden;transition:box-shadow .2s}
+.kpi:hover{box-shadow:0 4px 16px rgba(0,113,206,0.12)}
+.kpi-label{font-size:10px;font-weight:700;color:var(--wm-text3);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.kpi-value{font-size:28px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.kpi-sub{font-size:10px;color:var(--wm-text3);margin-top:4px;font-family:'DM Mono',monospace}
+.kpi-accent{position:absolute;bottom:0;right:0;width:40px;height:40px;border-radius:40px 0 0 0;opacity:.08}
+.v-blue{color:var(--wm-blue)} .v-yellow{color:#B45309} .v-green{color:var(--green)}
+.v-red{color:var(--red)} .v-amber{color:var(--amber)}
+
+/* ── Grid ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:860px){.g2,.g3{grid-template-columns:1fr}}
+
+/* ── Card ── */
+.card{background:#fff;border:1px solid var(--wm-border);border-radius:8px;padding:18px}
+.card-title{font-size:11px;font-weight:700;color:var(--wm-text2);letter-spacing:.07em;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-title-dot{width:8px;height:8px;border-radius:50%;background:var(--wm-blue);flex-shrink:0}
+.chart-wrap{position:relative;width:100%}
+
+/* ── Bars ── */
+.bar-row{margin-bottom:12px}
+.bar-hdr{display:flex;justify-content:space-between;font-size:12px;color:var(--wm-text2);margin-bottom:4px;font-weight:600}
+.bar-track{height:8px;border-radius:4px;background:var(--wm-gray2);overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+
+/* ── Theme list ── */
+.theme-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--wm-gray2);font-size:12px;font-weight:600}
+.theme-item:last-child{border:none}
+.theme-name{min-width:100px;color:var(--wm-text)}
+.theme-bar{flex:1;height:5px;border-radius:3px;background:var(--wm-gray2);overflow:hidden}
+.theme-bar-fill{height:100%;border-radius:3px}
+.theme-count{min-width:32px;text-align:right;color:var(--wm-text3);font-family:'DM Mono',monospace;font-size:11px}
+
+/* ── Pills ── */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:4px;font-size:11px;font-weight:700}
+.pill-green{background:var(--green-bg);color:var(--green)}
+.pill-amber{background:var(--amber-bg);color:var(--amber)}
+.pill-red{background:var(--red-bg);color:var(--red)}
+.pill-blue{background:var(--blue-bg);color:var(--wm-blue)}
+.pills-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+
+/* ── Table ── */
+.filter-bar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.filter-bar label{font-size:11px;font-weight:700;color:var(--wm-text2);letter-spacing:.04em}
+.filter-bar select{background:#fff;border:1px solid var(--wm-border);color:var(--wm-text);border-radius:6px;padding:5px 10px;font-size:12px;font-family:'Nunito Sans',sans-serif;cursor:pointer;font-weight:600}
+.filter-bar select:focus{outline:2px solid var(--wm-blue);outline-offset:1px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:10px;font-weight:700;color:var(--wm-text3);letter-spacing:.07em;text-align:left;padding:8px 10px;border-bottom:2px solid var(--wm-blue);background:var(--wm-gray);white-space:nowrap;text-transform:uppercase}
+td{padding:8px 10px;border-bottom:1px solid var(--wm-gray2);color:var(--wm-text);vertical-align:middle}
+tr:hover td{background:var(--wm-light)}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;font-family:'DM Mono',monospace}
+.b-blue{background:var(--blue-bg);color:var(--wm-dark)}
+.b-teal{background:#E6FAF5;color:var(--green)}
+.b-gray{background:var(--wm-gray2);color:var(--wm-text2)}
+
+/* ── Insights ── */
+.insight{border-left:4px solid;border-radius:0 8px 8px 0;padding:14px 16px;margin-bottom:10px}
+.insight.warn{border-color:#D97706;background:var(--amber-bg)}
+.insight.info{border-color:var(--wm-blue);background:var(--blue-bg)}
+.insight.good{border-color:var(--green);background:var(--green-bg)}
+.insight-title{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--wm-text2);margin-bottom:5px}
+.insight p{font-size:13px;color:var(--wm-text);line-height:1.6}
+
+/* ── DQ ── */
+.dq-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--wm-gray2);font-size:12px;font-weight:600}
+.dq-row:last-child{border:none}
+.dq-dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;font-weight:700}
+.dq-dot.pass{background:var(--green-bg);color:var(--green)}
+.dq-dot.warn{background:var(--amber-bg);color:var(--amber)}
+.dq-name{flex:1;color:var(--wm-text)}
+.dq-rate{font-size:11px;color:var(--wm-text3);font-family:'DM Mono',monospace;text-align:right}
+
+/* ── Action plan ── */
+.action-grid{display:grid;grid-template-columns:auto 1fr auto;gap:8px 14px;align-items:start;font-size:12px}
+.action-wk{color:var(--wm-text3);white-space:nowrap;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;padding-top:2px}
+
+/* ── Footer ── */
+footer{background:var(--wm-dark);color:rgba(255,255,255,0.7);text-align:center;padding:20px 28px;font-size:11px;font-family:'DM Mono',monospace;margin-top:32px}
+footer a{color:var(--wm-yellow);text-decoration:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="spark">✦</div>
+    <div>
+      <div class="logo-text">CX Intelligence Platform</div>
+      <div class="logo-sub">WALMART CANADA · Q1 2024 · 40 STORES</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="hdr-pill">8,000 RESPONSES</span>
+    <span class="hdr-pill">15,000 TRANSACTIONS</span>
+    <a class="hdr-btn" href="https://github.com/harvineetsingh28/retail-cx-platform" target="_blank">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      GitHub
+    </a>
+  </div>
+</header>
+
+<nav>
+  <div class="tab active" onclick="goTab('overview',this)">CX Overview</div>
+  <div class="tab" onclick="goTab('nps',this)">NPS & Sentiment</div>
+  <div class="tab" onclick="goTab('stores',this)">Store Scorecard</div>
+  <div class="tab" onclick="goTab('drivers',this)">Driver Analysis</div>
+  <div class="tab" onclick="goTab('dq',this)">Data Quality</div>
+  <div class="tab" onclick="goTab('insights',this)">Exec Insights</div>
+</nav>
+
+<main>
+
+<!-- OVERVIEW -->
+<div class="page active" id="page-overview">
+  <div class="section-hdr"><h2>CX Executive Overview</h2><span class="section-badge">Q1 2024</span></div>
+  <div class="kpi-grid">
+    <div class="kpi" style="border-top-color:var(--red)"><div class="kpi-label">NPS Score</div><div class="kpi-value v-red">−23.0</div><div class="kpi-sub">Target ≥ +40 · Below</div><div class="kpi-accent" style="background:var(--red)"></div></div>
+    <div class="kpi" style="border-top-color:var(--amber)"><div class="kpi-label">CSAT</div><div class="kpi-value v-amber">3.87</div><div class="kpi-sub">Target ≥ 4.2 · Near</div><div class="kpi-accent" style="background:var(--amber)"></div></div>
+    <div class="kpi" style="border-top-color:var(--wm-blue)"><div class="kpi-label">CES</div><div class="kpi-value v-blue">3.20</div><div class="kpi-sub">Target ≤ 3.0 · Close</div><div class="kpi-accent" style="background:var(--wm-blue)"></div></div>
+    <div class="kpi" style="border-top-color:var(--green)"><div class="kpi-label">Response Rate</div><div class="kpi-value v-green">53.3%</div><div class="kpi-sub">Target ≥ 25% · Exceeds</div><div class="kpi-accent" style="background:var(--green)"></div></div>
+    <div class="kpi" style="border-top-color:var(--amber)"><div class="kpi-label">Checkout Wait</div><div class="kpi-value v-amber">5.6 min</div><div class="kpi-sub">Target ≤ 5 min · Over</div><div class="kpi-accent" style="background:var(--amber)"></div></div>
+    <div class="kpi" style="border-top-color:var(--green)"><div class="kpi-label">Stockout Rate</div><div class="kpi-value v-green">1.02%</div><div class="kpi-sub">Target ≤ 4% · Excellent</div><div class="kpi-accent" style="background:var(--green)"></div></div>
+    <div class="kpi" style="border-top-color:var(--red)"><div class="kpi-label">Refund Rate</div><div class="kpi-value v-red">6.67%</div><div class="kpi-sub">Target ≤ 4% · Attention</div><div class="kpi-accent" style="background:var(--red)"></div></div>
+    <div class="kpi" style="border-top-color:var(--green)"><div class="kpi-label">Staff Coverage</div><div class="kpi-value v-green">93.4%</div><div class="kpi-sub">Target ≥ 85% · Strong</div><div class="kpi-accent" style="background:var(--green)"></div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>NPS Segment Breakdown</div>
+      <div class="pills-row">
+        <span class="pill pill-green">● Promoters 1,898 (23.7%)</span>
+        <span class="pill pill-amber">● Passives 2,360 (29.5%)</span>
+        <span class="pill pill-red">● Detractors 3,742 (46.8%)</span>
+      </div>
+      <div class="bar-row"><div class="bar-hdr"><span style="color:var(--green)">Promoters</span><span>23.7%</span></div><div class="bar-track"><div class="bar-fill" style="width:23.7%;background:var(--green)"></div></div></div>
+      <div class="bar-row"><div class="bar-hdr"><span style="color:var(--amber)">Passives</span><span>29.5%</span></div><div class="bar-track"><div class="bar-fill" style="width:29.5%;background:#D97706"></div></div></div>
+      <div class="bar-row"><div class="bar-hdr"><span style="color:var(--red)">Detractors</span><span>46.8%</span></div><div class="bar-track"><div class="bar-fill" style="width:46.8%;background:var(--red)"></div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>Customer Sentiment</div>
+      <div class="bar-row"><div class="bar-hdr"><span style="color:var(--green)">Positive</span><span>40.7%</span></div><div class="bar-track"><div class="bar-fill" style="width:40.7%;background:var(--green)"></div></div></div>
+      <div class="bar-row"><div class="bar-hdr"><span style="color:var(--wm-text3)">Neutral</span><span>32.7%</span></div><div class="bar-track"><div class="bar-fill" style="width:32.7%;background:var(--wm-text3)"></div></div></div>
+      <div class="bar-row"><div class="bar-hdr"><span style="color:var(--red)">Negative</span><span>26.6%</span></div><div class="bar-track"><div class="bar-fill" style="width:26.6%;background:var(--red)"></div></div></div>
+      <div style="display:flex;gap:20px;margin-top:14px;padding-top:12px;border-top:1px solid var(--wm-gray2)">
+        <div><div style="font-size:10px;font-weight:700;color:var(--wm-text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Responses</div><div style="font-size:22px;font-weight:800;color:var(--wm-blue)">8,000</div></div>
+        <div><div style="font-size:10px;font-weight:700;color:var(--wm-text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Stores</div><div style="font-size:22px;font-weight:800;color:var(--wm-dark)">40</div></div>
+        <div><div style="font-size:10px;font-weight:700;color:var(--wm-text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Provinces</div><div style="font-size:22px;font-weight:800;color:var(--wm-dark)">8</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--red)"></div>Top Detractor Themes</div>
+      <div class="theme-item"><span class="theme-name">Product Quality</span><div class="theme-bar"><div class="theme-bar-fill" style="width:100%;background:#EF4444"></div></div><span class="theme-count">492</span></div>
+      <div class="theme-item"><span class="theme-name">App / Website</span><div class="theme-bar"><div class="theme-bar-fill" style="width:99.2%;background:#F87171"></div></div><span class="theme-count">488</span></div>
+      <div class="theme-item"><span class="theme-name">Poor Staff</span><div class="theme-bar"><div class="theme-bar-fill" style="width:99.2%;background:#F87171"></div></div><span class="theme-count">488</span></div>
+      <div class="theme-item"><span class="theme-name">Long Wait</span><div class="theme-bar"><div class="theme-bar-fill" style="width:98.6%;background:#FCA5A5"></div></div><span class="theme-count">485</span></div>
+      <div class="theme-item"><span class="theme-name">Pricing</span><div class="theme-bar"><div class="theme-bar-fill" style="width:94.5%;background:#FCA5A5"></div></div><span class="theme-count">465</span></div>
+      <div class="theme-item"><span class="theme-name">Out of Stock</span><div class="theme-bar"><div class="theme-bar-fill" style="width:93.9%;background:#FECACA"></div></div><span class="theme-count">462</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot" style="background:var(--green)"></div>Top Promoter Themes</div>
+      <div class="theme-item"><span class="theme-name">Good Value</span><div class="theme-bar"><div class="theme-bar-fill" style="width:100%;background:#0A7C4B"></div></div><span class="theme-count">285</span></div>
+      <div class="theme-item"><span class="theme-name">Clean Store</span><div class="theme-bar"><div class="theme-bar-fill" style="width:98.9%;background:#059669"></div></div><span class="theme-count">282</span></div>
+      <div class="theme-item"><span class="theme-name">Easy Returns</span><div class="theme-bar"><div class="theme-bar-fill" style="width:97.5%;background:#34D399"></div></div><span class="theme-count">278</span></div>
+      <div class="theme-item"><span class="theme-name">Fast Checkout</span><div class="theme-bar"><div class="theme-bar-fill" style="width:97.2%;background:#6EE7B7"></div></div><span class="theme-count">277</span></div>
+      <div class="theme-item"><span class="theme-name">Friendly Staff</span><div class="theme-bar"><div class="theme-bar-fill" style="width:95.8%;background:#A7F3D0"></div></div><span class="theme-count">273</span></div>
+      <div class="theme-item"><span class="theme-name">Great Selection</span><div class="theme-bar"><div class="theme-bar-fill" style="width:94.4%;background:#A7F3D0"></div></div><span class="theme-count">269</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- NPS & SENTIMENT -->
+<div class="page" id="page-nps">
+  <div class="section-hdr"><h2>NPS & Sentiment Analysis</h2><span class="section-badge">WEEKLY</span></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title"><div class="card-title-dot"></div>Weekly NPS Trend — Q1 2024</div>
+    <div class="chart-wrap" style="height:210px"><canvas id="npsLine"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>NPS by Department</div>
+      <div class="chart-wrap" style="height:290px"><canvas id="deptBar"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>NPS by Region</div>
+      <div style="display:flex;flex-direction:column;gap:12px;padding-top:2px">
+        <div class="bar-row"><div class="bar-hdr"><span>Central (ON, QC)</span><span style="color:var(--red)">−22.8</span></div><div class="bar-track"><div class="bar-fill" style="width:39%;background:var(--wm-blue)"></div></div><div style="font-size:10px;color:var(--wm-text3);margin-top:2px;font-family:'DM Mono',monospace">2,257 responses</div></div>
+        <div class="bar-row"><div class="bar-hdr"><span>West (BC, AB)</span><span style="color:var(--red)">−23.0</span></div><div class="bar-track"><div class="bar-fill" style="width:38.5%;background:var(--wm-dark)"></div></div><div style="font-size:10px;color:var(--wm-text3);margin-top:2px;font-family:'DM Mono',monospace">2,216 responses</div></div>
+        <div class="bar-row"><div class="bar-hdr"><span>Atlantic (NS, NB)</span><span style="color:var(--red)">−23.1</span></div><div class="bar-track"><div class="bar-fill" style="width:38.5%;background:#1E88C9"></div></div><div style="font-size:10px;color:var(--wm-text3);margin-top:2px;font-family:'DM Mono',monospace">1,760 responses</div></div>
+        <div class="bar-row"><div class="bar-hdr"><span>Prairies (MB, SK)</span><span style="color:var(--red)">−23.4</span></div><div class="bar-track"><div class="bar-fill" style="width:38%;background:#60B3E0"></div></div><div style="font-size:10px;color:var(--wm-text3);margin-top:2px;font-family:'DM Mono',monospace">1,767 responses</div></div>
+      </div>
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--wm-gray2);font-size:12px;color:var(--wm-text2);line-height:1.6;font-weight:600">
+        All regions show near-identical NPS. Challenges are systemic — focus on national programs rather than region-specific fixes.
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="card-title-dot"></div>Response Volume & Positive Sentiment %</div>
+    <div class="chart-wrap" style="height:190px"><canvas id="comboChart"></canvas></div>
+  </div>
+</div>
+
+<!-- STORES -->
+<div class="page" id="page-stores">
+  <div class="section-hdr"><h2>Store Performance Scorecard</h2><span class="section-badge" id="storeCount">40 STORES</span></div>
+  <div class="card">
+    <div class="filter-bar">
+      <label>REGION</label>
+      <select id="regSel" onchange="renderStores()">
+        <option value="All">All Regions</option>
+        <option value="West">West</option><option value="Central">Central</option>
+        <option value="Prairies">Prairies</option><option value="Atlantic">Atlantic</option>
+      </select>
+      <label>SORT</label>
+      <select id="srtSel" onchange="renderStores()">
+        <option value="nps">NPS Best→Worst</option><option value="nps_asc">NPS Worst→Best</option>
+        <option value="csat">CSAT</option><option value="revenue">Revenue</option>
+      </select>
+      <label>TIER</label>
+      <select id="tierSel" onchange="renderStores()">
+        <option value="All">All Tiers</option>
+        <option value="Tier 1">Tier 1</option><option value="Tier 2">Tier 2</option><option value="Tier 3">Tier 3</option>
+      </select>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Store</th><th>Prov</th><th>Region</th><th>Tier</th><th>NPS</th><th>CSAT</th><th>CES</th><th>Responses</th><th>Wait</th><th>Revenue</th></tr></thead>
+        <tbody id="storeTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- DRIVERS -->
+<div class="page" id="page-drivers">
+  <div class="section-hdr"><h2>Driver Analysis</h2><span class="section-badge">CORRELATION</span></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title"><div class="card-title-dot"></div>NPS Driver Correlation Analysis</div>
+    <div class="chart-wrap" style="height:230px"><canvas id="driverChart"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>Driver Interpretation</div>
+      <div style="font-size:13px;color:var(--wm-text2);line-height:1.7;font-weight:600">
+        <p style="margin-bottom:10px">Checkout wait time is the strongest <span style="color:var(--red)">negative driver</span> (−0.012). Reducing avg wait from 5.6 → 5.0 min is the highest-ROI operational lever available.</p>
+        <p style="margin-bottom:10px">Product availability is the strongest <span style="color:var(--green)">positive driver</span> (+0.009). Better shelf-replenishment cycles would lift NPS even at the current 1.02% stockout rate.</p>
+        <p>Value perception and checkout experience follow as secondary levers — pricing communication and lane management programs are recommended next steps.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>Driver Metrics vs Target</div>
+      <div style="font-size:12px;font-weight:600">
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--wm-gray2)"><span style="color:var(--wm-text2)">Checkout wait time</span><span style="color:var(--red)">5.6 min → Target: 5.0</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--wm-gray2)"><span style="color:var(--wm-text2)">Product availability</span><span style="color:var(--green)">98.98% in-stock</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--wm-gray2)"><span style="color:var(--wm-text2)">Value perception (avg)</span><span style="color:var(--amber)">3.87 / 5.0</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--wm-gray2)"><span style="color:var(--wm-text2)">Staff friendliness (avg)</span><span style="color:var(--amber)">3.87 / 5.0</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 0"><span style="color:var(--wm-text2)">Store cleanliness (avg)</span><span style="color:var(--green)">4.00 / 5.0</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DQ -->
+<div class="page" id="page-dq">
+  <div class="section-hdr"><h2>Data Quality Dashboard</h2><span class="section-badge">AUTOMATED</span></div>
+  <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kpi" style="border-top-color:var(--wm-blue)"><div class="kpi-label">Checks Run</div><div class="kpi-value v-blue">15</div><div class="kpi-sub">Across 5 tables</div></div>
+    <div class="kpi" style="border-top-color:var(--green)"><div class="kpi-label">Passed</div><div class="kpi-value v-green">13</div><div class="kpi-sub">86.7% pass rate</div></div>
+    <div class="kpi" style="border-top-color:var(--amber)"><div class="kpi-label">Warnings</div><div class="kpi-value v-amber">2</div><div class="kpi-sub">Non-critical</div></div>
+    <div class="kpi" style="border-top-color:var(--green)"><div class="kpi-label">Errors</div><div class="kpi-value v-green">0</div><div class="kpi-sub">Pipeline clean</div></div>
+  </div>
+  <div class="g2" style="margin-top:14px">
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>Survey Response Checks</div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">NPS score range (0–10)</div><div class="dq-rate">0 / 8,000</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">CSAT score range (1–5)</div><div class="dq-rate">0 / 8,000</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">Store ID not null</div><div class="dq-rate">0 / 8,000</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">Submitted timestamp not null</div><div class="dq-rate">0 / 8,000</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">Unique response UUID</div><div class="dq-rate">0 / 8,000</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">NPS category consistent with score</div><div class="dq-rate">0 / 8,000</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">Sentiment values valid</div><div class="dq-rate">0 / 8,000</div></div>
+      <div class="dq-row"><div class="dq-dot warn">!</div><div class="dq-name">Duplicate response rate &lt; 5%</div><div class="dq-rate" style="color:var(--amber)">1.9% · WARN</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-dot"></div>Operational Data Checks</div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">Inventory units non-negative</div><div class="dq-rate">0 / 6,000</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">Inventory store ID not null</div><div class="dq-rate">0 / 6,000</div></div>
+      <div class="dq-row"><div class="dq-dot warn">!</div><div class="dq-name">Stockout flag vs units on hand</div><div class="dq-rate" style="color:var(--amber)">Minor · WARN</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">Province code valid</div><div class="dq-rate">0 / 40</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">Store code unique</div><div class="dq-rate">0 / 40</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">Square footage in range</div><div class="dq-rate">0 / 40</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">POS transaction amount positive</div><div class="dq-rate">0 / 15,000</div></div>
+      <div class="dq-row"><div class="dq-dot pass">✓</div><div class="dq-name">POS unique transaction UUID</div><div class="dq-rate">0 / 15,000</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+<div class="page" id="page-insights">
+  <div class="section-hdr"><h2>Executive Insights & Recommendations</h2><span class="section-badge">Q1 2024</span></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-title"><div class="card-title-dot" style="background:var(--wm-yellow);border:1px solid #D97706"></div>Strategic Recommendations</div>
+    <div class="insight warn"><div class="insight-title">⚡ Priority 1 · NPS Recovery Program</div><p>Platform NPS of −23.0 is significantly below the retail benchmark of +35. With 46.8% Detractors, urgent cross-functional action is required. Reduce checkout wait below 5 minutes through queue management and peak-hour staffing reallocation (11am–2pm, 5pm–7pm).</p></div>
+    <div class="insight warn"><div class="insight-title">⚡ Priority 2 · Refund Rate Reduction</div><p>Refund rate of 6.67% exceeds the 4% target by 67%. Defective Product and Wrong Item are top reasons — indicating upstream quality control and picking accuracy gaps. Recommend a 60-day vendor quality audit. Estimated impact: reducing to 4% saves ~$420K in processing costs.</p></div>
+    <div class="insight info"><div class="insight-title">📌 Priority 3 · Product Quality — Detractor #1 Theme</div><p>Product Quality leads detractor themes (492 mentions, 13.2% of all detractors). This is systemic across departments. Escalate to Merchandising leadership and implement VoC tagging at SKU level to identify high-complaint products within 30 days.</p></div>
+    <div class="insight info"><div class="insight-title">📌 Priority 4 · Digital Experience (App/Website)</div><p>App/Website is the 2nd-largest detractor theme (488 mentions). These post-visit detractors don't appear in in-store KPIs but directly impact loyalty. Recommend integrating web/app NPS for full omnichannel CX visibility.</p></div>
+    <div class="insight good"><div class="insight-title">✅ Strength · Inventory & Staff Operations</div><p>Stockout rate of 1.02% (target ≤ 4%) and staff coverage of 93.4% (target ≥ 85%) are both excellent. These strengths directly drive the Good Value and Clean Store promoter themes — maintain and amplify in communications.</p></div>
+    <div class="insight good"><div class="insight-title">✅ Strength · Survey Response Rate</div><p>53.3% response rate is 2× the retail industry average of ~25%. Multi-channel approach (Email 30%, Kiosk 20%, SMS 20%) is diverse and healthy. High statistical confidence across all 40 stores.</p></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><div class="card-title-dot" style="background:var(--wm-yellow);border:1px solid #D97706"></div>90-Day Action Plan</div>
+    <div class="action-grid">
+      <span class="action-wk">Week 1–2</span><span style="font-size:12px;color:var(--wm-text);line-height:1.5;font-weight:600">Queue management pilot in bottom-10 NPS stores; 5-minute checkout SLA + daily monitoring</span><span class="badge" style="background:var(--red-bg);color:var(--red);white-space:nowrap">Urgent</span>
+      <span class="action-wk">Week 2–4</span><span style="font-size:12px;color:var(--wm-text);line-height:1.5;font-weight:600">Vendor quality audit for top-complaint SKUs; establish SKU-level defect rate KPI</span><span class="badge" style="background:var(--amber-bg);color:var(--amber);white-space:nowrap">High</span>
+      <span class="action-wk">Week 3–5</span><span style="font-size:12px;color:var(--wm-text);line-height:1.5;font-weight:600">Integrate app/web NPS pipeline; build omnichannel CX view across all touchpoints</span><span class="badge" style="background:var(--amber-bg);color:var(--amber);white-space:nowrap">High</span>
+      <span class="action-wk">Week 4–6</span><span style="font-size:12px;color:var(--wm-text);line-height:1.5;font-weight:600">Staff coaching program using detractor verbatim themes from Poor Staff category</span><span class="badge b-blue">Medium</span>
+      <span class="action-wk">Week 6–12</span><span style="font-size:12px;color:var(--wm-text);line-height:1.5;font-weight:600">Full NPS benchmarking; target platform NPS of −10 by end of Q2 2024</span><span class="badge b-gray">Tracking</span>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer>
+  Built by <a href="https://harvineetsingh28.github.io" target="_blank">Harvineet Singh</a> — Senior Data & Analytics Engineer — Vancouver, BC —
+  <a href="https://github.com/harvineetsingh28/retail-cx-platform" target="_blank">GitHub</a> —
+  <a href="https://linkedin.com/in/harvineetsingh28" target="_blank">LinkedIn</a>
+</footer>
+
+<script>
+const STORES=[{id:27,name:"Portage la Prairie Distribution Hub #27",province:"MB",region:"Prairies",tier:"Tier 3",nps:-12.8,csat:3.93,ces:3.28,responses:179,revenue:23818,avg_wait:5.6},{id:40,name:"Fredericton Express #40",province:"NB",region:"Atlantic",tier:"Tier 3",nps:-14.8,csat:3.85,ces:3.27,responses:183,revenue:25719,avg_wait:5.4},{id:19,name:"Gatineau Supercenter #19",province:"QC",region:"Central",tier:"Tier 3",nps:-16.3,csat:3.92,ces:3.24,responses:202,revenue:25903,avg_wait:5.5},{id:20,name:"Longueuil Neighborhood Market #20",province:"QC",region:"Central",tier:"Tier 2",nps:-16.4,csat:3.92,ces:3.15,responses:189,revenue:26460,avg_wait:5.8},{id:23,name:"Winnipeg Distribution Hub #23",province:"MB",region:"Prairies",tier:"Tier 1",nps:-16.9,csat:3.9,ces:3.14,responses:195,revenue:24863,avg_wait:5.7},{id:24,name:"Brandon Express #24",province:"MB",region:"Prairies",tier:"Tier 3",nps:-17.1,csat:3.86,ces:3.14,responses:187,revenue:23242,avg_wait:5.7},{id:14,name:"Mississauga Supercenter #14",province:"ON",region:"Central",tier:"Tier 3",nps:-19.2,csat:3.86,ces:3.3,responses:208,revenue:25781,avg_wait:5.7},{id:4,name:"Richmond Neighborhood Market #4",province:"BC",region:"West",tier:"Tier 1",nps:-19.3,csat:3.84,ces:3.16,responses:202,revenue:23942,avg_wait:5.3},{id:34,name:"Sydney Neighborhood Market #34",province:"NS",region:"Atlantic",tier:"Tier 2",nps:-19.3,csat:3.79,ces:3.19,responses:176,revenue:27133,avg_wait:5.3},{id:11,name:"Edmonton Supercenter #11",province:"AB",region:"West",tier:"Tier 1",nps:-19.4,csat:3.91,ces:3.19,responses:211,revenue:23979,avg_wait:5.6},{id:32,name:"Halifax Express #32",province:"NS",region:"Atlantic",tier:"Tier 2",nps:-19.4,csat:3.89,ces:3.19,responses:201,revenue:25568,avg_wait:5.6},{id:1,name:"Vancouver Supercenter #1",province:"BC",region:"West",tier:"Tier 2",nps:-20.0,csat:3.92,ces:3.41,responses:205,revenue:24332,avg_wait:5.8},{id:18,name:"Laval Express #18",province:"QC",region:"Central",tier:"Tier 3",nps:-20.1,csat:3.86,ces:3.04,responses:214,revenue:25383,avg_wait:5.3},{id:5,name:"Calgary Supercenter #5",province:"AB",region:"West",tier:"Tier 2",nps:-21.0,csat:3.93,ces:3.24,responses:200,revenue:23249,avg_wait:5.5},{id:2,name:"Surrey Neighborhood Market #2",province:"BC",region:"West",tier:"Tier 3",nps:-21.4,csat:3.89,ces:3.22,responses:206,revenue:25388,avg_wait:5.6},{id:3,name:"Burnaby Supercenter #3",province:"BC",region:"West",tier:"Tier 1",nps:-21.6,csat:3.87,ces:3.17,responses:185,revenue:20290,avg_wait:5.7},{id:17,name:"Quebec City Supercenter #17",province:"QC",region:"Central",tier:"Tier 3",nps:-21.7,csat:3.83,ces:3.15,responses:203,revenue:25366,avg_wait:5.4},{id:26,name:"Thompson Supercenter #26",province:"MB",region:"Prairies",tier:"Tier 3",nps:-21.7,csat:3.88,ces:3.31,responses:184,revenue:25060,avg_wait:5.5},{id:33,name:"Dartmouth Supercenter #33",province:"NS",region:"Atlantic",tier:"Tier 1",nps:-22.4,csat:3.85,ces:3.25,responses:192,revenue:26612,avg_wait:5.5},{id:6,name:"Edmonton Neighborhood Market #6",province:"AB",region:"West",tier:"Tier 2",nps:-22.8,csat:3.86,ces:3.17,responses:215,revenue:28178,avg_wait:5.3},{id:31,name:"Moose Jaw Express #31",province:"SK",region:"Prairies",tier:"Tier 2",nps:-22.8,csat:3.84,ces:3.35,responses:189,revenue:28446,avg_wait:5.8},{id:10,name:"Calgary Neighborhood Market #10",province:"AB",region:"West",tier:"Tier 3",nps:-22.9,csat:3.87,ces:3.25,responses:175,revenue:21572,avg_wait:5.3},{id:36,name:"New Glasgow Supercenter #36",province:"NS",region:"Atlantic",tier:"Tier 3",nps:-23.1,csat:3.83,ces:3.27,responses:195,revenue:25205,avg_wait:5.6},{id:37,name:"Halifax Neighborhood Market #37",province:"NS",region:"Atlantic",tier:"Tier 3",nps:-23.2,csat:3.88,ces:3.28,responses:233,revenue:21874,avg_wait:5.7},{id:9,name:"Airdrie Neighborhood Market #9",province:"AB",region:"West",tier:"Tier 2",nps:-23.3,csat:3.92,ces:3.17,responses:202,revenue:27850,avg_wait:5.3},{id:21,name:"Montreal Supercenter #21",province:"QC",region:"Central",tier:"Tier 2",nps:-23.5,csat:3.83,ces:3.25,responses:196,revenue:23779,avg_wait:5.5},{id:22,name:"Quebec City Neighborhood Market #22",province:"QC",region:"Central",tier:"Tier 3",nps:-23.5,csat:3.89,ces:3.26,responses:200,revenue:24341,avg_wait:5.9},{id:16,name:"Montreal Supercenter #16",province:"QC",region:"Central",tier:"Tier 3",nps:-24.7,csat:3.85,ces:3.24,responses:219,revenue:23917,avg_wait:5.4},{id:12,name:"Toronto Express #12",province:"ON",region:"Central",tier:"Tier 3",nps:-25.1,csat:3.88,ces:3.27,responses:215,revenue:23330,avg_wait:5.2},{id:15,name:"Brampton Neighborhood Market #15",province:"ON",region:"Central",tier:"Tier 2",nps:-25.6,csat:3.89,ces:3.17,responses:195,revenue:21756,avg_wait:5.4},{id:28,name:"Saskatoon Neighborhood Market #28",province:"SK",region:"Prairies",tier:"Tier 2",nps:-26.3,csat:3.9,ces:3.02,responses:217,revenue:23456,avg_wait:5.7},{id:29,name:"Regina Supercenter #29",province:"SK",region:"Prairies",tier:"Tier 2",nps:-27.6,csat:3.96,ces:3.29,responses:210,revenue:23327,avg_wait:5.5},{id:39,name:"Saint John Neighborhood Market #39",province:"NB",region:"Atlantic",tier:"Tier 2",nps:-27.6,csat:3.89,ces:3.16,responses:174,revenue:22492,avg_wait:5.6},{id:35,name:"Truro Express #35",province:"NS",region:"Atlantic",tier:"Tier 3",nps:-28.5,csat:3.82,ces:3.2,responses:200,revenue:21067,avg_wait:5.6},{id:30,name:"Prince Albert Supercenter #30",province:"SK",region:"Prairies",tier:"Tier 3",nps:-28.7,csat:3.91,ces:3.08,responses:209,revenue:21081,avg_wait:5.2},{id:38,name:"Moncton Neighborhood Market #38",province:"NB",region:"Atlantic",tier:"Tier 3",nps:-29.1,csat:3.79,ces:3.23,responses:206,revenue:25719,avg_wait:5.5},{id:8,name:"Lethbridge Supercenter #8",province:"AB",region:"West",tier:"Tier 3",nps:-29.7,csat:3.78,ces:3.06,responses:209,revenue:23140,avg_wait:5.8},{id:7,name:"Red Deer Distribution Hub #7",province:"AB",region:"West",tier:"Tier 2",nps:-31.6,csat:3.84,ces:3.06,responses:206,revenue:25065,avg_wait:5.9},{id:13,name:"Ottawa Supercenter #13",province:"ON",region:"Central",tier:"Tier 3",nps:-33.3,csat:3.91,ces:3.24,responses:216,revenue:25892,avg_wait:5.6},{id:25,name:"Steinbach Supercenter #25",province:"MB",region:"Prairies",tier:"Tier 3",nps:-34.0,csat:3.81,ces:3.13,responses:197,revenue:22015,avg_wait:5.8}];
+const WEEKLY=[{w:"01-07",nps:-26.3,csat:3.89,r:574,pp:39.5},{w:"01-14",nps:-23.4,csat:3.88,r:655,pp:38.0},{w:"01-21",nps:-26.3,csat:3.86,r:627,pp:40.7},{w:"01-28",nps:-24.2,csat:3.86,r:599,pp:37.9},{w:"02-04",nps:-20.6,csat:3.84,r:622,pp:42.4},{w:"02-11",nps:-27.2,csat:3.84,r:584,pp:39.4},{w:"02-18",nps:-16.4,csat:3.91,r:593,pp:42.8},{w:"02-25",nps:-25.4,csat:3.88,r:613,pp:39.3},{w:"03-03",nps:-26.6,csat:3.85,r:617,pp:40.7},{w:"03-10",nps:-22.1,csat:3.89,r:646,pp:39.0},{w:"03-17",nps:-20.3,csat:3.91,r:651,pp:44.1},{w:"03-24",nps:-20.0,csat:3.87,r:596,pp:42.8},{w:"03-31",nps:-21.2,csat:3.84,r:623,pp:42.5}];
+const DEPTS=[{d:"Clothing",n:-20.1},{d:"Toys",n:-21.0},{d:"Grocery",n:-21.4},{d:"Beauty",n:-22.0},{d:"Deli",n:-22.1},{d:"Produce",n:-22.2},{d:"Electronics",n:-22.2},{d:"Sporting Goods",n:-22.9},{d:"Home & Garden",n:-23.6},{d:"Bakery",n:-23.9},{d:"Pharmacy",n:-24.2},{d:"Automotive",n:-24.9},{d:"Health",n:-28.7}];
+
+function goTab(n,el){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));el.classList.add('active');document.getElementById('page-'+n).classList.add('active')}
+function npsColor(v){return v>=-15?'#0A7C4B':v>=-22?'#B45309':'#B91C1C'}
+function tierClass(t){return{['Tier 1']:'b-blue',['Tier 2']:'b-teal',['Tier 3']:'b-gray'}[t]||'b-gray'}
+
+function renderStores(){
+  const reg=document.getElementById('regSel').value,srt=document.getElementById('srtSel').value,tier=document.getElementById('tierSel').value;
+  let d=[...STORES];
+  if(reg!=='All')d=d.filter(s=>s.region===reg);
+  if(tier!=='All')d=d.filter(s=>s.tier===tier);
+  if(srt==='nps')d.sort((a,b)=>b.nps-a.nps);else if(srt==='nps_asc')d.sort((a,b)=>a.nps-b.nps);else if(srt==='csat')d.sort((a,b)=>b.csat-a.csat);else d.sort((a,b)=>b.revenue-a.revenue);
+  document.getElementById('storeCount').textContent=d.length+' STORES';
+  document.getElementById('storeTbody').innerHTML=d.map(s=>`<tr><td style="font-weight:700;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.name}</td><td>${s.province}</td><td>${s.region}</td><td><span class="badge ${tierClass(s.tier)}">${s.tier}</span></td><td style="color:${npsColor(s.nps)};font-weight:800">${s.nps.toFixed(1)}</td><td>${s.csat.toFixed(2)}</td><td>${s.ces.toFixed(2)}</td><td>${s.responses}</td><td>${s.avg_wait.toFixed(1)} min</td><td>$${s.revenue.toLocaleString()}</td></tr>`).join('');
+}
+renderStores();
+
+const grd={color:'rgba(0,79,154,0.06)'};const tck={color:'#7A94A8',font:{family:"'Nunito Sans',sans-serif",size:10,weight:'700'}};
+Chart.defaults.font.family="'Nunito Sans',sans-serif";
+
+new Chart(document.getElementById('npsLine'),{type:'line',data:{labels:WEEKLY.map(w=>w.w),datasets:[{label:'NPS',data:WEEKLY.map(w=>w.nps),borderColor:'#0071CE',backgroundColor:'rgba(0,113,206,0.07)',borderWidth:2.5,pointRadius:4,pointBackgroundColor:'#0071CE',fill:true,tension:0.35}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:grd,ticks:tck},y:{min:-32,max:-10,grid:grd,ticks:{...tck,callback:v=>v.toFixed(0)}}}}});
+
+new Chart(document.getElementById('deptBar'),{type:'bar',data:{labels:DEPTS.map(d=>d.d),datasets:[{label:'NPS',data:DEPTS.map(d=>d.n),backgroundColor:DEPTS.map(d=>d.n>-22?'rgba(0,113,206,0.8)':d.n>-25?'rgba(180,83,9,0.75)':'rgba(185,28,28,0.75)'),borderRadius:4}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{min:-32,max:-16,grid:grd,ticks:tck},y:{grid:{display:false},ticks:{...tck,font:{...tck.font,size:10}}}}}});
+
+new Chart(document.getElementById('comboChart'),{type:'bar',data:{labels:WEEKLY.map(w=>w.w),datasets:[{label:'Responses',data:WEEKLY.map(w=>w.r),backgroundColor:'rgba(0,113,206,0.18)',borderRadius:3,yAxisID:'y'},{label:'% Positive',data:WEEKLY.map(w=>w.pp),type:'line',borderColor:'#0A7C4B',borderWidth:2,pointRadius:3,pointBackgroundColor:'#0A7C4B',tension:0.35,yAxisID:'y1'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:grd,ticks:tck},y:{grid:grd,ticks:tck},y1:{grid:{display:false},ticks:{...tck,callback:v=>v+'%'},position:'right',min:35,max:50}}}});
+
+new Chart(document.getElementById('driverChart'),{type:'bar',data:{labels:['Checkout wait','Product avail.','Value score','Checkout score','Cleanliness','Staff score'],datasets:[{label:'Correlation',data:[-0.012,0.009,0.005,0.004,0.003,-0.001],backgroundColor:[-0.012,0.009,0.005,0.004,0.003,-0.001].map(v=>v<0?'rgba(185,28,28,0.75)':'rgba(0,113,206,0.75)'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:grd,ticks:{...tck,autoSkip:false}},y:{grid:grd,ticks:tck}}}});
+</script>
+</body>
+</html>
